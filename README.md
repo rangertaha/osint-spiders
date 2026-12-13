@@ -59,7 +59,7 @@ scraped items are indexed into Elasticsearch, so a crawl needs **Redis** and
 The seed lists are plain-text files (one domain or URL per line) in
 `news/data/`, shipped as package data in the wheel/sdist. Spiders load them
 in `__init__` through `news.seeds.load_seed_lines()`, which resolves the
-files with `importlib.resources` — loading works from any working directory,
+files with `importlib.resources`, so loading works from any working directory,
 both in a source checkout and from an installed wheel:
 
 | File                 | Used by            | Contents |
@@ -92,7 +92,7 @@ downstream URL extraction. It is not part of the Scrapy crawl.
 ## Deploying to Scrapyd
 
 `scrapy.cfg` contains a `[deploy]` section with the project name `news`, but
-the Scrapyd `url` is commented out — deployment is not wired to any live
+the Scrapyd `url` is commented out, so deployment is not wired to any live
 server. To use it, run a [Scrapyd](https://scrapyd.readthedocs.io/) instance,
 uncomment/point `url` at it, and deploy with
 [scrapyd-client](https://github.com/scrapy/scrapyd-client):
@@ -116,7 +116,7 @@ contacted.
 
 ## Known limitations
 
-- **lxml override.** newspaper4k currently pins `lxml < 6`, but only
+- newspaper4k currently pins `lxml < 6`, but only
   `lxml >= 6.0.1` ships CPython 3.14 wheels. The `[tool.uv]`
   `override-dependencies` entry in `pyproject.toml` forces `lxml >= 6.0.1`
   (safe because `lxml_html_clean` provides the split-out `lxml.html.clean`).
