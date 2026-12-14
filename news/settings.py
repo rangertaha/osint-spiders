@@ -1,11 +1,13 @@
 # Scrapy settings for news project
 #
-# For simplicity, this file contains only settings considered important or
-# commonly used. You can find more settings consulting the documentation:
+#     https://docs.scrapy.org/en/latest/topics/settings.html
 #
-#     http://doc.scrapy.org/en/latest/topics/settings.html
-#     http://scrapy.readthedocs.org/en/latest/topics/downloader-middleware.html
-#     http://scrapy.readthedocs.org/en/latest/topics/spider-middleware.html
+# ELASTICSEARCH_URL, REDIS_URL, LOG_FILE and HTTPCACHE_DIR can be set from the environment,
+# which is how the Docker image is configured.
+
+import os
+
+from news import __version__
 
 BOT_NAME = "news"
 
@@ -13,19 +15,20 @@ SPIDER_MODULES = ["news.spiders"]
 NEWSPIDER_MODULE = "news.spiders"
 
 LOG_LEVEL = "INFO"
-LOG_FILE = "news.log"
+# An empty LOG_FILE logs to stderr.
+LOG_FILE = os.environ.get("LOG_FILE", "news.log")
 
-# Crawl responsibly by identifying yourself (and your website) on the user-agent
-# USER_AGENT = 'news (+http://www.yourdomain.com)'
+USER_AGENT = (
+    f"osint-spiders/{__version__} (+https://github.com/rangertaha/osint-spiders)"
+)
 
-# Obey robots.txt rules
-ROBOTSTXT_OBEY = False
+ROBOTSTXT_OBEY = True
 
 # Configure maximum concurrent requests performed by Scrapy (default: 16)
 CONCURRENT_REQUESTS = 200
 
 # Configure a delay for requests for the same website (default: 0)
-# See http://scrapy.readthedocs.org/en/latest/topics/settings.html#download-delay
+# See https://docs.scrapy.org/en/latest/topics/settings.html#download-delay
 # See also autothrottle settings and docs
 DOWNLOAD_DELAY = 4
 CONCURRENT_REQUESTS_PER_DOMAIN = 5
@@ -43,38 +46,38 @@ DEFAULT_REQUEST_HEADERS = {
 }
 
 # Enable or disable spider middlewares
-# See http://scrapy.readthedocs.org/en/latest/topics/spider-middleware.html
+# See https://docs.scrapy.org/en/latest/topics/spider-middleware.html
 # SPIDER_MIDDLEWARES = {
 #    'news.middlewares.MyCustomSpiderMiddleware': 543,
 # }
 
 # Enable or disable downloader middlewares
-# See http://scrapy.readthedocs.org/en/latest/topics/downloader-middleware.html
+# See https://docs.scrapy.org/en/latest/topics/downloader-middleware.html
 # DOWNLOADER_MIDDLEWARES = {
 #    'news.middlewares.MyCustomDownloaderMiddleware': 543,
 # }
 
 # Enable or disable extensions
-# See http://scrapy.readthedocs.org/en/latest/topics/extensions.html
+# See https://docs.scrapy.org/en/latest/topics/extensions.html
 # EXTENSIONS = {
 #    'scrapy.extensions.telnet.TelnetConsole': None,
 # }
 
 # Configure item pipelines
-# See http://scrapy.readthedocs.org/en/latest/topics/item-pipeline.html
+# See https://docs.scrapy.org/en/latest/topics/item-pipeline.html
 ITEM_PIPELINES = {
     "news.pipelines.ElasticsearchPipeline": 300,
 }
 
 # Elasticsearch endpoint used by ElasticsearchPipeline.
-ELASTICSEARCH_URL = "http://localhost:9200"
+ELASTICSEARCH_URL = os.environ.get("ELASTICSEARCH_URL", "http://localhost:9200")
 
 # RabbitMQ queue used by addsites.py to publish raw HTML for URL extraction.
 RABBITMQ_QUEUE_NAME = "news_urls"
 
 
 # Enable and configure the AutoThrottle extension (disabled by default)
-# See http://doc.scrapy.org/en/latest/topics/autothrottle.html
+# See https://docs.scrapy.org/en/latest/topics/autothrottle.html
 AUTOTHROTTLE_ENABLED = True
 # The initial download delay
 AUTOTHROTTLE_START_DELAY = 5
@@ -87,10 +90,12 @@ AUTOTHROTTLE_TARGET_CONCURRENCY = 1.0
 AUTOTHROTTLE_DEBUG = False
 
 # Enable and configure HTTP caching (disabled by default)
-# See http://scrapy.readthedocs.org/en/latest/topics/downloader-middleware.html#httpcache-middleware-settings
+# See https://docs.scrapy.org/en/latest/topics/downloader-middleware.html#httpcache-middleware-settings
 HTTPCACHE_ENABLED = True
-HTTPCACHE_EXPIRATION_SECS = 0
-HTTPCACHE_DIR = "httpcache"
+# Re-fetch pages after an hour so new articles show up.
+HTTPCACHE_EXPIRATION_SECS = 3600
+# Relative paths need scrapy.cfg, so the Docker image sets an absolute one.
+HTTPCACHE_DIR = os.environ.get("HTTPCACHE_DIR", "httpcache")
 HTTPCACHE_IGNORE_HTTP_CODES: list[int] = []
 HTTPCACHE_STORAGE = "scrapy.extensions.httpcache.FilesystemCacheStorage"
 
@@ -158,9 +163,8 @@ SCHEDULER_PERSIST = True
 # REDIS_HOST = 'localhost'
 # REDIS_PORT = 6379
 
-# Specify the full Redis URL for connecting (optional).
-# If set, this takes precedence over the REDIS_HOST and REDIS_PORT settings.
-# REDIS_URL = 'redis://user:pass@hostname:9001'
+# Takes precedence over REDIS_HOST and REDIS_PORT.
+REDIS_URL = os.environ.get("REDIS_URL", "redis://localhost:6379")
 
 # Custom redis client parameters (i.e.: socket timeout, etc.)
 # REDIS_PARAMS  = {}
