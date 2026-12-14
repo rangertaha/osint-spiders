@@ -6,6 +6,8 @@ from news.seeds import load_seed_lines
 
 
 class NewsSiteSpider(CrawlSpider):
+    """Crawls feed index pages and yields the feed links on them."""
+
     name = "sites"
     start_urls = ["http://www.nytimes.com/services/xml/rss/index.html"]
 

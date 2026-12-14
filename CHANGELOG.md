@@ -7,6 +7,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-13
+
+### Changed
+
+- The spiders now obey robots.txt (`ROBOTSTXT_OBEY = True`) and send an
+  `osint-spiders/<version>` user agent with the project URL. Set
+  `ROBOTSTXT_OBEY` or `USER_AGENT` to change that.
+- `ElasticsearchPipeline.process_item()` no longer takes a `spider`
+  argument, which Scrapy 2.20 deprecates.
+- HTTP cache entries expire after an hour instead of never, so repeat
+  crawls pick up new articles.
+- Removed `CONCURRENT_REQUESTS_PER_IP`, deprecated in Scrapy;
+  `CONCURRENT_REQUESTS_PER_DOMAIN` still limits each site to 5.
+- `ELASTICSEARCH_URL`, `REDIS_URL`, `LOG_FILE` and `HTTPCACHE_DIR` are read
+  from the environment when set.
+- Updated to Scrapy 2.20, elasticsearch 9.6, newspaper4k 0.9.6.1 and
+  pika 1.5. The lxml override and `lxml_html_clean` dependency are gone,
+  so plain pip installs work on Python 3.14.
+- Built with hatchling; the version lives in `news/__init__.py`.
+
+### Added
+
+- Dockerfile and a workflow that pushes a multi-arch image to Docker Hub on
+  version tags.
+- Sphinx docs on GitHub Pages, with a responsible use page.
+- CI checks for pip-audit, the docs build and the Docker image, and an 80%
+  coverage threshold. CodeQL and Dependabot.
+- SECURITY.md, CONTRIBUTING.md, issue and pull request templates.
+
+### Fixed
+
+- The `feeds` spider failed on every start URL because `feeds.txt` lists
+  bare domains without a scheme. It now fetches them over http and follows
+  RSS/Atom autodiscovery links.
+- The `feeds` spider reported sitemaps and well-formed HTML pages as feeds.
+  A response now needs a feed version from feedparser.
+- The `urls` spider reported XHTML pages as feeds because its Content-Type
+  check matched any type containing "xml".
+- Timestamps were stored as naive local time, which Elasticsearch reads as
+  UTC. They're now UTC.
 
 ## [0.2.0] - 2026-12-13
 ### Added
@@ -90,6 +130,7 @@ notes below are reconstructed from the git history.
 - 2016-08-03 - `news_sites` spider added; sample NYTimes feed list captured.
 - 2016-08-13/14 - item, settings, and `feed_urls` spider refinements.
 
-[Unreleased]: https://github.com/rangertaha/osint-spiders/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/rangertaha/osint-spiders/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/rangertaha/osint-spiders/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/rangertaha/osint-spiders/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Rangertaha/osint-spiders/commit/5775512

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from urllib.parse import urlparse
 
 import newspaper
@@ -10,6 +10,8 @@ from news.seeds import load_seed_lines
 
 
 class ArticleSpider(CrawlSpider):
+    """Crawls news sites and yields full articles extracted with newspaper4k."""
+
     name = "articles"
 
     rules = (
@@ -30,7 +32,7 @@ class ArticleSpider(CrawlSpider):
         self.start_urls = urls
 
     def parse_item(self, response):
-        article = Article(timestamp=datetime.now())
+        article = Article(timestamp=datetime.now(UTC))
         parsed_uri = urlparse(response.url)
         article["domain"] = f"{parsed_uri.scheme}://{parsed_uri.netloc}/"
         self.logger.info(response.url)
