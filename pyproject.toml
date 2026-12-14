@@ -1,77 +1,101 @@
 [build-system]
-# setuptools>=77 is required for the SPDX license expression (PEP 639).
-requires = ["setuptools>=77"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
 
 [project]
 name = "osint-spiders"
-version = "0.2.0"
-description = "OSINT Scrapy web spiders/crawlers for news sites and feeds."
+dynamic = ["version"]
+description = "OSINT Scrapy spiders that collect news articles and RSS/Atom feeds for research."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Rangertaha", email = "rangertaha@gmail.com" }]
-keywords = ["osint", "scrapy", "crawler", "news", "feeds"]
+keywords = ["osint", "scrapy", "crawler", "news", "feeds", "rss"]
 classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: Scrapy",
+    "Intended Audience :: Information Technology",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
-    "Framework :: Scrapy",
-    "Intended Audience :: Developers",
     "Topic :: Internet :: WWW/HTTP :: Indexing/Search",
+    "Typing :: Typed",
 ]
 dependencies = [
-    "Scrapy>=2.17,<3",
+    "Scrapy>=2.20,<3",
     "scrapy-redis>=0.9.1,<1",
-    "elasticsearch>=9,<10",
-    "feedparser>=6.0.12,<7",
-    "newspaper4k[nlp]>=0.9.5,<1",
-    "pika>=1.4,<2",
-    "lxml_html_clean>=0.4",
+    "elasticsearch>=9.6,<10",
+    "feedparser>=6.0.14,<7",
+    "newspaper4k[nlp]>=0.9.6.1,<1",
+    "pika>=1.5.1,<2",
+]
+
+[project.optional-dependencies]
+docs = [
+    "sphinx>=9.1,<10",
+    "furo>=2025.12.19",
+    "myst-parser>=5,<6",
 ]
 
 [project.urls]
-Homepage = "https://github.com/Rangertaha/osint-spiders"
-Repository = "https://github.com/Rangertaha/osint-spiders"
-Changelog = "https://github.com/Rangertaha/osint-spiders/blob/master/CHANGELOG.md"
+Homepage = "https://github.com/rangertaha/osint-spiders"
+Documentation = "https://rangertaha.github.io/osint-spiders/"
+Repository = "https://github.com/rangertaha/osint-spiders"
+Issues = "https://github.com/rangertaha/osint-spiders/issues"
+Changelog = "https://github.com/rangertaha/osint-spiders/blob/master/CHANGELOG.md"
 
 [dependency-groups]
 dev = [
-    "pytest>=8",
-    "pytest-cov>=6",
-    "mypy>=1.14",
+    "pytest>=9.2",
+    "pytest-cov>=7.1",
+    "mypy>=2.4",
+    "ruff>=0.17.7",
+    "pip-audit>=2.10",
 ]
 
-[tool.setuptools]
-packages = ["news", "news.spiders"]
+[tool.hatch.version]
+path = "news/__init__.py"
 
-[tool.setuptools.package-data]
-# Seed lists read by the spiders via importlib.resources (news/seeds.py).
-news = ["data/*.txt"]
+[tool.hatch.build.targets.wheel]
+packages = ["news"]
+exclude = ["news/feeds"]
 
-[tool.uv]
-# newspaper4k pins lxml<6, but only lxml>=6.0.1 ships CPython 3.14 wheels.
-# newspaper4k works with lxml 6 (the lxml.html.clean split is already handled
-# by the lxml_html_clean dependency), so override the upper bound.
-override-dependencies = ["lxml[html-clean]>=6.0.1"]
+[tool.hatch.build.targets.sdist]
+include = [
+    "/news",
+    "/tests",
+    "/addsites.py",
+    "/scrapy.cfg",
+    "/CHANGELOG.md",
+]
 
 [tool.ruff]
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E", "F", "UP", "B", "I"]
-# Line length is governed by the formatter; long template comments / regex
-# tuples are left intact.
+select = ["E", "F", "W", "UP", "B", "I"]
 ignore = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+filterwarnings = [
+    "error::DeprecationWarning",
+    "error::scrapy.exceptions.ScrapyDeprecationWarning",
+]
 
 [tool.coverage.run]
 source = ["news"]
-omit = ["news/spiders/__init__.py"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
 
 [tool.mypy]
 python_version = "3.12"
@@ -82,11 +106,6 @@ warn_unused_ignores = true
 no_implicit_optional = true
 check_untyped_defs = true
 
-# These dependencies ship no type stubs.
 [[tool.mypy.overrides]]
-module = [
-    "feedparser.*",
-    "newspaper.*",
-    "pika.*",
-]
+module = ["feedparser.*", "newspaper.*", "pika.*"]
 ignore_missing_imports = true
