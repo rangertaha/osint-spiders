@@ -7,7 +7,13 @@ from news.seeds import load_seed_lines
 
 class FeedUrlSpider(CrawlSpider):
     name = "urls"
-    content_types = ["text/xml", "application/xml", "rss", "xml"]
+    content_types = (
+        "application/rss+xml",
+        "application/atom+xml",
+        "application/rdf+xml",
+        "application/xml",
+        "text/xml",
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -41,9 +47,8 @@ class FeedUrlSpider(CrawlSpider):
     )
 
     def parse_item(self, response):
-        cts = response.headers.get("Content-Type", b"").decode("latin-1")
-        if any(ct in cts for ct in self.content_types):
+        header = response.headers.get("Content-Type", b"").decode("latin-1")
+        media_type = header.split(";")[0].strip().lower()
+        if media_type in self.content_types:
             self.logger.info(response.url)
-            url = FeedUrl()
-            url["url"] = response.url
-            yield url
+            yield FeedUrl(url=response.url)

@@ -192,6 +192,20 @@ class TestFeedUrlSpider:
         spider = FeedUrlSpider()
         assert list(spider.parse_item(self.make_response("text/html"))) == []
 
+    def test_parse_item_ignores_xhtml_content(self):
+        spider = FeedUrlSpider()
+        response = self.make_response("application/xhtml+xml; charset=utf-8")
+        assert list(spider.parse_item(response)) == []
+
+    def test_parse_item_accepts_feed_type_with_parameters(self):
+        spider = FeedUrlSpider()
+        response = self.make_response("Application/RSS+XML; charset=UTF-8")
+        assert len(list(spider.parse_item(response))) == 1
+
+    def test_parse_item_without_content_type(self):
+        response = TextResponse(url="http://news.example.com/rss.xml", body=RSS_BODY)
+        assert list(FeedUrlSpider().parse_item(response)) == []
+
 
 class TestSeedLoading:
     """Seed lists are package data resolved via importlib.resources, so
