@@ -39,3 +39,14 @@ def test_settings_load_through_scrapy():
     s.setmodule("news.settings", priority="project")
     assert s.get("ELASTICSEARCH_URL") == "http://localhost:9200"
     assert s.get("RABBITMQ_QUEUE_NAME") == settings.RABBITMQ_QUEUE_NAME
+
+
+def test_no_deprecated_settings():
+    """Scrapy warns on read for deprecated keys such as CONCURRENT_REQUESTS_PER_IP."""
+    from scrapy.settings import SETTINGS_PRIORITIES, Settings
+
+    s = Settings()
+    s.setmodule("news.settings", priority="project")
+    for name in list(s):
+        if s.getpriority(name) == SETTINGS_PRIORITIES["project"]:
+            s.get(name)

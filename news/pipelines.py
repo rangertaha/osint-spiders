@@ -24,7 +24,7 @@ class ElasticsearchPipeline:
             return m.hexdigest()
         return None
 
-    def process_item(self, item, spider):
+    def process_item(self, item):
         doc_id = self.get_id(item)
         item["timestamp"] = datetime.now()
         self.es.index(index="news", id=doc_id, document=dict(item))
