@@ -91,3 +91,7 @@ ENV/
 
 # IDE
 .idea/
+# Plans
+plans/
+PLAN.md
+*.plan.md
