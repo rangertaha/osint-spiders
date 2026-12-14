@@ -1,6 +1,7 @@
 """Tests for ElasticsearchPipeline with a fully mocked Elasticsearch client."""
 
 import hashlib
+from datetime import UTC
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
@@ -64,6 +65,16 @@ def test_process_item_indexes_document(es_client_cls):
     assert kwargs["id"] == pipeline.get_id(item)
     assert kwargs["document"]["url"] == "http://example.com/article"
     assert kwargs["document"]["title"] == "Title"
+
+
+def test_timestamp_is_utc(es_client_cls):
+    item = ElasticsearchPipeline().process_item(Article(url="http://example.com/a"))
+    assert item["timestamp"].tzinfo is UTC
+
+
+def test_item_without_url_gets_generated_id(es_client_cls):
+    ElasticsearchPipeline().process_item(Article(title="no url"))
+    assert es_client_cls.return_value.index.call_args.kwargs["id"] is None
 
 
 def test_pipeline_loads_without_deprecation_warning(es_client_cls):
