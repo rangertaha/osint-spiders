@@ -6,6 +6,8 @@ from news.seeds import load_seed_lines
 
 
 class FeedUrlSpider(CrawlSpider):
+    """Crawls news sites for links served as RSS, Atom or XML feeds."""
+
     name = "urls"
     content_types = (
         "application/rss+xml",

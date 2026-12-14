@@ -9,6 +9,8 @@ FEED_LINK_TYPES = ("application/rss+xml", "application/atom+xml", "application/r
 
 
 class FeedItemSpider(Spider):
+    """Checks the seed domains for RSS/Atom feeds and yields the feed URLs."""
+
     name = "feeds"
 
     def __init__(self, *args, **kwargs):

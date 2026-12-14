@@ -10,6 +10,8 @@ from news.seeds import load_seed_lines
 
 
 class ArticleSpider(CrawlSpider):
+    """Crawls news sites and yields full articles extracted with newspaper4k."""
+
     name = "articles"
 
     rules = (

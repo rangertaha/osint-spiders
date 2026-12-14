@@ -5,6 +5,8 @@ from elasticsearch import Elasticsearch
 
 
 class ElasticsearchPipeline:
+    """Indexes every item into the ``news`` index, keyed by the MD5 of its URL."""
+
     def __init__(self, url="http://localhost:9200"):
         self.es = Elasticsearch(url)
 
