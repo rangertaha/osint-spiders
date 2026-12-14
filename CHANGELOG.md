@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+
+## [0.2.0] - 2026-12-13
 ### Added
 
 - `ELASTICSEARCH_URL` setting, consumed by `ElasticsearchPipeline` via
@@ -88,5 +90,6 @@ notes below are reconstructed from the git history.
 - 2016-08-03 - `news_sites` spider added; sample NYTimes feed list captured.
 - 2016-08-13/14 - item, settings, and `feed_urls` spider refinements.
 
-[Unreleased]: https://github.com/Rangertaha/osint-spiders/compare/5775512...HEAD
+[Unreleased]: https://github.com/rangertaha/osint-spiders/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/rangertaha/osint-spiders/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Rangertaha/osint-spiders/commit/5775512
