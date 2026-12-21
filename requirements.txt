@@ -1,7 +1,7 @@
 # Kept in sync with [project.dependencies] in pyproject.toml.
 Scrapy>=2.20,<3
 scrapy-redis>=0.9.1,<1
-elasticsearch>=9.6,<10
+elasticsearch>=9.6.2,<10
 feedparser>=6.0.14,<7
 newspaper4k[nlp]>=0.9.6.1,<1
-pika>=1.5.1,<2
+pika>=1.5.2,<2
