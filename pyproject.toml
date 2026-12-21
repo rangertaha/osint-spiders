@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling>=1.27"]
+requires = ["hatchling>=1.33.0"]
 build-backend = "hatchling.build"
 
 [project]
@@ -29,17 +29,17 @@ classifiers = [
 dependencies = [
     "Scrapy>=2.20,<3",
     "scrapy-redis>=0.9.1,<1",
-    "elasticsearch>=9.6,<10",
+    "elasticsearch>=9.6.2,<10",
     "feedparser>=6.0.14,<7",
     "newspaper4k[nlp]>=0.9.6.1,<1",
-    "pika>=1.5.1,<2",
+    "pika>=1.5.2,<2",
 ]
 
 [project.optional-dependencies]
 docs = [
     "sphinx>=9.1,<10",
     "furo>=2025.12.19",
-    "myst-parser>=5,<6",
+    "myst-parser>=5.2.1,<6",
 ]
 
 [project.urls]
@@ -53,8 +53,8 @@ Changelog = "https://github.com/rangertaha/osint-spiders/blob/master/CHANGELOG.m
 dev = [
     "pytest>=9.2",
     "pytest-cov>=7.1",
-    "mypy>=2.4",
-    "ruff>=0.17.7",
+    "mypy>=2.5.0",
+    "ruff>=0.17.8",
     "pip-audit>=2.10",
 ]
 
